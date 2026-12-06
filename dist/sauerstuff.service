@@ -1,0 +1,42 @@
+# sauerstuff.service: (modified) example systemd unit for the standalone server.
+#
+# Install:
+#   useradd --system --home /opt/sauerstuff sauerstuff
+#   unpack the server-dist tarball into /opt/sauerstuff, owned by sauerstuff
+#   cp sauerstuff.service /etc/systemd/system/ && systemctl daemon-reload
+#   systemctl enable --now sauerstuff
+#
+# Admin commands while it runs (as root or the sauerstuff user):
+#   echo "status" > /run/sauerstuff/control      (replies appear in the journal)
+#   journalctl -u sauerstuff -f
+#
+# The journal timestamps every line, so you may want "logtimestamps 0" in server-init.cfg.
+
+[Unit]
+Description=Sauerstuff, a portable Sauerbraten server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sauerstuff
+Group=sauerstuff
+WorkingDirectory=/opt/sauerstuff
+RuntimeDirectory=sauerstuff
+ExecStart=/opt/sauerstuff/sauerstuff -C -f/run/sauerstuff/control
+ExecReload=/bin/kill -HUP $MAINPID
+# SIGTERM makes the server tell players it is shutting down and disconnect them cleanly
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+
+# hardening: the server only needs to write its own directory (bans.cfg, logs, demos)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/sauerstuff
+
+[Install]
+WantedBy=multi-user.target

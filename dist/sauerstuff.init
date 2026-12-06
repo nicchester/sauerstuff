@@ -1,0 +1,59 @@
+#!/bin/sh
+# sauerstuff.init: (modified) example SysV init script for older Linux distributions
+# without systemd. Install as /etc/init.d/sauerstuff and enable it with your
+# distribution's tool (update-rc.d, chkconfig, rc-update, ...).
+#
+### BEGIN INIT INFO
+# Provides:          sauerstuff
+# Required-Start:    $network $remote_fs
+# Required-Stop:     $network $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Sauerstuff, a portable Sauerbraten server
+### END INIT INFO
+
+DIR=/opt/sauerstuff
+RUNAS=sauerstuff
+RUNDIR=/var/run/sauerstuff
+PIDFILE=$RUNDIR/sauerstuff.pid
+CONTROL=$RUNDIR/control
+LOG=$DIR/server.log
+
+running() {
+    [ -f "$PIDFILE" ] && kill -0 `cat "$PIDFILE"` 2>/dev/null
+}
+
+case "$1" in
+    start)
+        if running; then echo "sauerstuff already running"; exit 0; fi
+        mkdir -p "$RUNDIR" && chown "$RUNAS" "$RUNDIR"
+        echo "Starting sauerstuff"
+        su "$RUNAS" -s /bin/sh -c "cd '$DIR' && ./sauerstuff -D -P'$PIDFILE' -f'$CONTROL' -g'$LOG'"
+        ;;
+    stop)
+        if ! running; then echo "sauerstuff not running"; exit 0; fi
+        echo "Stopping sauerstuff"
+        kill -TERM `cat "$PIDFILE"`
+        i=0
+        while running && [ $i -lt 15 ]; do sleep 1; i=`expr $i + 1`; done
+        running && kill -KILL `cat "$PIDFILE"`
+        rm -f "$PIDFILE"
+        ;;
+    restart)
+        "$0" stop
+        "$0" start
+        ;;
+    reload)
+        # reopens the log file (for logrotate) and reloads bans.cfg
+        running && kill -HUP `cat "$PIDFILE"`
+        ;;
+    status)
+        if running; then echo "sauerstuff is running (pid `cat $PIDFILE`)"; exit 0; fi
+        echo "sauerstuff is not running"; exit 3
+        ;;
+    *)
+        echo "usage: $0 {start|stop|restart|reload|status}"
+        exit 1
+        ;;
+esac
+exit 0

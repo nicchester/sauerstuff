@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (modified) Visual Studio 2022 project for Sauerstuff (sauerstuff.exe), the dedicated server.
+     Builds a console application with STANDALONE defined; no SDL or OpenGL.
+     ENet is compiled from src\enet; zlib comes from src\lib or src\lib64 (zdll.lib + zlib1.dll). -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{5B2E7C1A-3F4D-4E8B-9C6A-1D2F3A4B5C6E}</ProjectGuid>
+    <RootNamespace>sauerstuff</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)'=='Debug'">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)'=='Release'">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>sauerstuff</TargetName>
+    <!-- 64-bit builds go to Build\Release and Build\Debug, 32-bit ones to Build\x86\Release and Build\x86\Debug -->
+    <OutDir Condition="'$(Platform)'=='x64'">Build\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='Win32'">Build\x86\$(Configuration)\</OutDir>
+    <IntDir>Build\obj\$(Platform)\$(Configuration)\</IntDir>
+    <ZlibDir Condition="'$(Platform)'=='Win32'">src\lib\</ZlibDir>
+    <ZlibDir Condition="'$(Platform)'=='x64'">src\lib64\</ZlibDir>
+    <!-- F5 runs the server from the repository root, where server-init.cfg and packages\ live -->
+    <LocalDebuggerCommandArguments>-m</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>src\enet\include;src\include;src\engine;src\fpsgame;src\shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>STANDALONE;WIN32;_CONSOLE;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level3</WarningLevel>
+      <!-- the engine's numeric code converts between int/float/size_t freely, as upstream does -->
+      <DisableSpecificWarnings>4244;4267;4305;4996</DisableSpecificWarnings>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>false</ConformanceMode>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalLibraryDirectories>$(ZlibDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>zdll.lib;ws2_32.lib;winmm.lib;dbghelp.lib;kernel32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ZlibDir)zlib1.dll" "$(OutDir)" &gt;nul</Command>
+      <Message>Copying zlib1.dll next to sauerstuff.exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- static CRT: the exe needs no Visual C++ redistributable, only zlib1.dll -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
+    <Link>
+      <!-- the prebuilt 32-bit zlib import library has no SafeSEH table -->
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\shared\crypto.cpp" />
+    <ClCompile Include="src\shared\stream.cpp" />
+    <ClCompile Include="src\shared\tools.cpp" />
+    <ClCompile Include="src\engine\command.cpp" />
+    <ClCompile Include="src\engine\server.cpp">
+      <ObjectFileName>$(IntDir)engine_server.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="src\engine\serverctl.cpp" />
+    <ClCompile Include="src\engine\worldio.cpp" />
+    <ClCompile Include="src\fpsgame\entities.cpp" />
+    <ClCompile Include="src\fpsgame\server.cpp">
+      <ObjectFileName>$(IntDir)fpsgame_server.obj</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\enet\callbacks.c" />
+    <ClCompile Include="src\enet\compress.c" />
+    <ClCompile Include="src\enet\host.c" />
+    <ClCompile Include="src\enet\list.c" />
+    <ClCompile Include="src\enet\packet.c" />
+    <ClCompile Include="src\enet\peer.c" />
+    <ClCompile Include="src\enet\protocol.c" />
+    <ClCompile Include="src\enet\win32.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\shared\command.h" />
+    <ClInclude Include="src\shared\cube.h" />
+    <ClInclude Include="src\shared\ents.h" />
+    <ClInclude Include="src\shared\geom.h" />
+    <ClInclude Include="src\shared\iengine.h" />
+    <ClInclude Include="src\shared\igame.h" />
+    <ClInclude Include="src\shared\standalone_check.h" />
+    <ClInclude Include="src\shared\tools.h" />
+    <ClInclude Include="src\engine\engine.h" />
+    <ClInclude Include="src\engine\world.h" />
+    <ClInclude Include="src\fpsgame\ai.h" />
+    <ClInclude Include="src\fpsgame\aiman.h" />
+    <ClInclude Include="src\fpsgame\capture.h" />
+    <ClInclude Include="src\fpsgame\collect.h" />
+    <ClInclude Include="src\fpsgame\ctf.h" />
+    <ClInclude Include="src\fpsgame\extinfo.h" />
+    <ClInclude Include="src\fpsgame\game.h" />
+    <ClInclude Include="src\fpsgame\servercmd.h" />
+    <ClInclude Include="src\fpsgame\reminders.h" />
+    <ClInclude Include="src\fpsgame\rugby.h" />
+    <ClInclude Include="src\fpsgame\gamelog.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\vcpp\sauerstuff.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="server-init.cfg" />
+    <None Include="README.md" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

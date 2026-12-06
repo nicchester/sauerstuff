@@ -1,0 +1,22 @@
+# Text files use LF line endings everywhere, Windows checkouts included, so a tree copied
+# from a Windows machine builds and runs on Unix as it is. Old compilers need this: GCC
+# 2.95.2 (PlayStation 2 Linux) doesn't treat a backslash followed by CR LF as a line
+# continuation, so multi-line macros break. Shell scripts, Makefiles and configs read on
+# Unix need it too. Visual Studio, MinGW and Notepad all handle LF.
+* text=auto eol=lf
+
+# Windows batch files and Visual Studio files keep CRLF
+*.bat             text eol=crlf
+*.sln             text eol=crlf
+*.vcxproj         text eol=crlf
+*.rc              text eol=crlf
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.ogz   binary
+*.ico   binary
+*.icns  binary
+*.lib   binary
+*.dll   binary
+*.exe   binary

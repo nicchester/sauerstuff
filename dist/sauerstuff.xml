@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!DOCTYPE service_bundle SYSTEM "/usr/share/lib/xml/dtd/service_bundle.dtd.1">
+<!--
+    sauerstuff.xml: (modified) example SMF manifest for Solaris 10+ and illumos.
+
+    Install:
+        useradd -d /opt/sauerstuff sauerstuff   (and a "sauerstuff" group, or change group below)
+        unpack the server-dist tarball into /opt/sauerstuff, owned by sauerstuff
+        svccfg import sauerstuff.xml
+        svcadm enable sauerstuff
+
+    Admin commands:  echo "status" > /var/tmp/sauerstuff.control   (replies go to server.log)
+    Reload:          svcadm refresh sauerstuff   (reopens the log, reloads bans.cfg)
+-->
+<service_bundle type="manifest" name="sauerstuff">
+    <service name="application/games/sauerstuff" type="service" version="1">
+        <create_default_instance enabled="false"/>
+        <single_instance/>
+
+        <dependency name="network" grouping="require_all" restart_on="none" type="service">
+            <service_fmri value="svc:/milestone/network:default"/>
+        </dependency>
+        <dependency name="filesystem" grouping="require_all" restart_on="none" type="service">
+            <service_fmri value="svc:/system/filesystem/local"/>
+        </dependency>
+
+        <method_context working_directory="/opt/sauerstuff">
+            <method_credential user="sauerstuff" group="sauerstuff"/>
+        </method_context>
+
+        <!-- -D forks into the background, which is what SMF's default "contract" model expects -->
+        <exec_method type="method" name="start"
+            exec="/opt/sauerstuff/sauerstuff -D -P/var/tmp/sauerstuff.pid -f/var/tmp/sauerstuff.control -g/opt/sauerstuff/server.log"
+            timeout_seconds="30"/>
+        <!-- SIGTERM: the server warns players and disconnects them cleanly -->
+        <exec_method type="method" name="stop" exec=":kill" timeout_seconds="30"/>
+        <exec_method type="method" name="refresh" exec=":kill -HUP" timeout_seconds="30"/>
+
+        <stability value="Unstable"/>
+        <template>
+            <common_name>
+                <loctext xml:lang="C">Sauerstuff, a portable Sauerbraten server</loctext>
+            </common_name>
+        </template>
+    </service>
+</service_bundle>

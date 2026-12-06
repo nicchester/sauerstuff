@@ -1,0 +1,95 @@
+# ------------------------------------------------------------
+# Prebuilt binaries and runtime libraries
+# ------------------------------------------------------------
+/bin/
+/bin64/
+/bin_unix/
+
+# ------------------------------------------------------------
+# Game data and media (get these from the official release)
+# ------------------------------------------------------------
+/data/
+/packages/
+/docs/
+/README.html
+
+# ------------------------------------------------------------
+# Installer leftovers and shortcuts
+# ------------------------------------------------------------
+/uninstall.exe
+*.lnk
+
+# ------------------------------------------------------------
+# Runtime output: logs, saved maps, demos, screenshots
+# ------------------------------------------------------------
+*.log
+log.txt
+server-log.txt
+*.dmo
+/screenshots/
+/demos/
+
+# ------------------------------------------------------------
+# Build output (Makefile / MinGW)
+# ------------------------------------------------------------
+*.o
+*.a
+*.res
+/sauerstuff-linux-*
+/tests/build/
+src/enet/config.log
+src/enet/config.status
+
+# ------------------------------------------------------------
+# Build output (Visual Studio)
+# ------------------------------------------------------------
+/Build/
+/build/
+.vs/
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.ipch
+*.iobj
+*.ipdb
+*.tlog
+*.lastbuildstate
+*.exp
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.aps
+*.exe
+*.dll
+
+# Keep the prebuilt zlib needed to build on Windows (import library + DLL)
+!src/lib/*.lib
+!src/lib64/*.lib
+!src/lib/zlib1.dll
+!src/lib64/zlib1.dll
+
+# ------------------------------------------------------------
+# ------------------------------------------------------------
+# Local build settings and server runtime files
+# ------------------------------------------------------------
+/config.mk
+/bans.cfg
+/server.log
+*.pid
+/dist/out/
+
+# ------------------------------------------------------------
+# Editors and OS files
+# ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

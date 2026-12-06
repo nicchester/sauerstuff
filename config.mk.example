@@ -1,0 +1,34 @@
+# config.mk.example: (modified) local build settings for the Makefile.
+#
+# Copy this file to config.mk (git ignores it) and uncomment what you need.
+# It sits next to the Makefile in the repository root.
+# Values given on the make command line still win, e.g. "make server STATIC=1".
+
+# Compilers. GNU make defaults to g++/cc (c++ on the BSDs).
+#CXX= g++
+#CC= gcc
+
+# Optimisation flags (default: -O3 -fomit-frame-pointer -ffast-math).
+# Use something gentler on very old or unusual compilers.
+#CXXFLAGS= -O2
+
+# Language and warning flags. The defaults are GCC/clang flags; replace them for
+# another compiler. -fsigned-char matters: char is unsigned by default on ARM and
+# PowerPC, and the game code assumes signed.
+#LANGFLAGS= -Wall -fsigned-char -fno-exceptions -fno-rtti
+
+# Link a fully static server: one file with no library dependencies.
+# Works best with musl (e.g. Alpine Linux); glibc warns about getaddrinfo.
+#STATIC= 1
+
+# Extra libraries for the server link (Solaris and Haiku are handled automatically).
+#EXTRA_SERVER_LIBS= -lsocket -lnsl
+
+# Libraries ENet's feature probes need to find socket functions (usually the same).
+#NET_LIBS= -lsocket -lnsl
+
+# Extra linker flags, e.g. where zlib lives on systems that keep it outside /usr.
+#LDFLAGS= -L/usr/local/lib -L/opt/csw/lib
+
+# Force the platform detection (normally from uname -s), e.g. for cross-compiling.
+#PLATFORM= LINUX
